@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CASEUP.GG — кейсы CS2: открывай, продавай, апгрейди</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0e17;
+            color: #fff;
+            line-height: 1.6;
+        }
+        
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1a1f2e 0%, #0d1117 100%);
+            padding: 1rem 2rem;
+            border-bottom: 2px solid #ff6b00;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-decoration: none;
+            color: #fff;
+        }
+        
+        .logo span:nth-child(1) { color: #ff6b00; }
+        .logo span:nth-child(2) { color: #4ecdc4; }
+        .logo span:nth-child(3) { color: #ff6b00; }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        nav a {
+            color: #8b949e;
+            text-decoration: none;
+            transition: color 0.3s;
+            font-weight: 500;
+        }
+        
+        nav a:hover, nav a.active {
+            color: #ff6b00;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: #ff6b00;
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            background: #ff8533;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: #ff6b00;
+            border: 2px solid #ff6b00;
+        }
+        
+        .btn-secondary:hover {
+            background: #ff6b00;
+            color: #fff;
+        }
+        
+        .balance-display {
+            background: rgba(255, 107, 0, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #ff6b00;
+        }
+        
+        /* Main Content */
+        main {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        h1, h2 {
+            margin-bottom: 1.5rem;
+            color: #fff;
+        }
+        
+        /* Cases Section */
+        .cases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .case-card {
+            background: linear-gradient(135deg, #1a1f2e 0%, #0d1117 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .case-card:hover {
+            border-color: #ff6b00;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 107, 0, 0.3);
+        }
+        
+        .case-image {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        
+        .case-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .case-price {
+            color: #4ecdc4;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        /* Case Contents Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1a1f2e 0%, #0d1117 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 900px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 2px solid #ff6b00;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+        
+        .case-contents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        
+        .item-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .item-card.common { border-color: #b0c3d9; }
+        .item-card.uncommon { border-color: #5e98d9; }
+        .item-card.rare { border-color: #4b69ff; }
+        .item-card.mythical { border-color: #8847ff; }
+        .item-card.legendary { border-color: #d32ce6; }
+        .item-card.ancient { border-color: #eb4b4b; }
+        .item-card.contraband { border-color: #e4ae39; }
+        
+        .item-image {
+            width: 100%;
+            height: 100px;
+            object-fit: contain;
+            margin-bottom: 0.5rem;
+        }
+        
+        .item-name {
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+        
+        .item-chance {
+            color: #8b949e;
+            font-size: 0.8rem;
+        }
+        
+        .item-price {
+            color: #4ecdc4;
+            font-weight: 600;
+            margin-top: 0.3rem;
+        }
+        
+        /* Upgrade Section */
+        .upgrade-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .upgrade-panel {
+            background: linear-gradient(135deg, #1a1f2e 0%, #0d1117 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            border: 2px solid #2d333b;
+        }
+        
+        .upgrade-panel h3 {
+            margin-bottom: 1rem;
+            color: #ff6b00;
+        }
+        
+        .items-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .upgrade-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            position: relative;
+        }
+        
+        .upgrade-item:hover {
+            border-color: #ff6b00;
+        }
+        
+        .upgrade-item.selected {
+            border-color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.1);
+        }
+        
+        .upgrade-item img {
+            width: 100%;
+            height: 80px;
+            object-fit: contain;
+            margin-bottom: 0.5rem;
+        }
+        
+        .upgrade-item-name {
+            font-size: 0.8rem;
+            margin-bottom: 0.3rem;
+        }
+        
+        .upgrade-item-price {
+            color: #4ecdc4;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .upgrade-controls {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+        }
+        
+        .upgrade-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+        
+        .upgrade-stat {
+            text-align: center;
+        }
+        
+        .upgrade-stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff6b00;
+        }
+        
+        .upgrade-stat-label {
+            color: #8b949e;
+            font-size: 0.9rem;
+        }
+        
+        /* Settings Panel for Upgrade */
+        .settings-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border: 2px solid #2d333b;
+        }
+        
+        .settings-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #4ecdc4;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .settings-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .settings-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #8b949e;
+            font-size: 0.9rem;
+        }
+        
+        .settings-input {
+            width: 100%;
+            padding: 0.8rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #2d333b;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .settings-input:focus {
+            outline: none;
+            border-color: #ff6b00;
+        }
+        
+        .preset-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+        
+        .preset-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 107, 0, 0.2);
+            border: 1px solid #ff6b00;
+            border-radius: 6px;
+            color: #ff6b00;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .preset-btn:hover {
+            background: #ff6b00;
+            color: #fff;
+        }
+        
+        .multiplier-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+        
+        .multiplier-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+        
+        .chance-display {
+            font-size: 1.2rem;
+            color: #ff6b00;
+        }
+        
+        /* Inventory */
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .inventory-item {
+            background: linear-gradient(135deg, #1a1f2e 0%, #0d1117 100%);
+            border-radius: 12px;
+            padding: 1rem;
+            border: 2px solid #2d333b;
+            transition: all 0.3s;
+        }
+        
+        .inventory-item:hover {
+            border-color: #ff6b00;
+        }
+        
+        .inventory-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: contain;
+            margin-bottom: 0.5rem;
+        }
+        
+        .inventory-item-name {
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+        
+        .inventory-item-price {
+            color: #4ecdc4;
+            font-weight: 600;
+        }
+        
+        /* Live Drops */
+        .live-drops {
+            background: linear-gradient(135deg, #1a1f2e 0%, #0d1117 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border: 2px solid #ff6b00;
+        }
+        
+        .drop-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .drop-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+        
+        .drop-info {
+            flex: 1;
+        }
+        
+        .drop-user {
+            color: #8b949e;
+            font-size: 0.9rem;
+        }
+        
+        .drop-item-name {
+            font-weight: bold;
+            margin: 0.3rem 0;
+        }
+        
+        .drop-price {
+            color: #4ecdc4;
+            font-weight: 600;
+        }
+        
+        /* Footer */
+        footer {
+            background: #0d1117;
+            padding: 2rem;
+            margin-top: 4rem;
+            border-top: 2px solid #2d333b;
+        }
+        
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        
+        .footer-section h3 {
+            color: #ff6b00;
+            margin-bottom: 1rem;
+        }
+        
+        .footer-section a {
+            color: #8b949e;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.5rem;
+            transition: color 0.3s;
+        }
+        
+        .footer-section a:hover {
+            color: #ff6b00;
+        }
+        
+        .disclaimer {
+            text-align: center;
+            padding: 2rem;
+            color: #8b949e;
+            font-size: 0.9rem;
+            border-top: 1px solid #2d333b;
+            margin-top: 2rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                gap: 1rem;
+            }
+            
+            .upgrade-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .cases-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <a href="#" class="logo">
+                <span>CASE</span><span>UP</span><span>.GG</span>
+            </a>
+            <nav>
+                <ul>
+                    <li><a href="#cases" class="nav-link active" data-section="cases">Кейсы</a></li>
+                    <li><a href="#upgrade" class="nav-link" data-section="upgrade">Апгрейд</a></li>
+                    <li><a href="#inventory" class="nav-link" data-section="inventory">Инвентарь</a></li>
+                    <li><a href="#live" class="nav-link" data-section="live">Live-дропы</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <div class="balance-display">
+                    <span id="balance">0 ₽</span>
+                </div>
+                <button class="btn btn-primary" onclick="showTopUp()">Пополнить</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Cases Section -->
+        <section id="cases" class="section active">
+            <h1>Кейсы CS2</h1>
+            <p>Настоящие и авторские кейсы Counter-Strike 2: открывайте, продавайте и апгрейдите предметы.</p>
+            
+            <div class="cases-grid" id="casesGrid">
+                <!-- Cases will be loaded dynamically -->
+            </div>
+        </section>
+
+        <!-- Upgrade Section -->
+        <section id="upgrade" class="section">
+            <h1>Апгрейд предметов</h1>
+            <p>Выберите свои предметы и цель — шанс на успех зависит от их стоимости.</p>
+            
+            <div class="upgrade-container">
+                <div class="upgrade-panel">
+                    <h3>Ваши предметы</h3>
+                    <div class="items-list" id="upgradeItemsList">
+                        <!-- Items will be loaded dynamically -->
+                    </div>
+                </div>
+                
+                <div class="upgrade-panel">
+                    <h3>Цель для апгрейда</h3>
+                    <div class="items-list" id="targetItemsList">
+                        <!-- Target items will be loaded dynamically -->
+                    </div>
+                    
+                    <!-- Settings Panel -->
+                    <div class="settings-panel">
+                        <div class="settings-title">
+                            ⚙️ Настройки апгрейда
+                        </div>
+                        
+                        <div class="settings-group">
+                            <label class="settings-label">Желаемый процент успеха:</label>
+                            <input type="number" class="settings-input" id="targetChance" 
+                                   placeholder="Введите процент (например, 50)" min="1" max="90" value="50">
+                            <div class="preset-buttons">
+                                <button class="preset-btn" onclick="setPresetChance(10)">10%</button>
+                                <button class="preset-btn" onclick="setPresetChance(25)">25%</button>
+                                <button class="preset-btn" onclick="setPresetChance(50)">50%</button>
+                                <button class="preset-btn" onclick="setPresetChance(75)">75%</button>
+                                <button class="preset-btn" onclick="setPresetChance(90)">90%</button>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-group">
+                            <label class="settings-label">Множитель цели (икс):</label>
+                            <input type="number" class="settings-input" id="targetMultiplier" 
+                                   placeholder="Введите множитель (например, 2)" min="1.1" max="100" step="0.1" value="2">
+                            <div class="preset-buttons">
+                                <button class="preset-btn" onclick="setPresetMultiplier(1.5)">x1.5</button>
+                                <button class="preset-btn" onclick="setPresetMultiplier(2)">x2</button>
+                                <button class="preset-btn" onclick="setPresetMultiplier(3)">x3</button>
+                                <button class="preset-btn" onclick="setPresetMultiplier(5)">x5</button>
+                                <button class="preset-btn" onclick="setPresetMultiplier(10)">x10</button>
+                            </div>
+                        </div>
+                        
+                        <div class="multiplier-display">
+                            <div>
+                                <div class="upgrade-stat-label">Текущий множитель</div>
+                                <div class="multiplier-value" id="currentMultiplier">x2.0</div>
+                            </div>
+                            <div>
+                                <div class="upgrade-stat-label">Шанс успеха</div>
+                                <div class="chance-display" id="currentChance">50%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="upgrade-controls">
+                        <div class="upgrade-info">
+                            <div class="upgrade-stat">
+                                <div class="upgrade-stat-value" id="selectedItemsValue">0 ₽</div>
+                                <div class="upgrade-stat-label">Сумма предметов</div>
+                            </div>
+                            <div class="upgrade-stat">
+                                <div class="upgrade-stat-value" id="targetItemValue">0 ₽</div>
+                                <div class="upgrade-stat-label">Цена цели</div>
+                            </div>
+                            <div class="upgrade-stat">
+                                <div class="upgrade-stat-value" id="successChance">0%</div>
+                                <div class="upgrade-stat-label">Шанс успеха</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="performUpgrade()" id="upgradeBtn" disabled>
+                            Улучшить
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Inventory Section -->
+        <section id="inventory" class="section">
+            <h1>Мой инвентарь</h1>
+            <p>Здесь хранятся предметы из кейсов и апгрейдов. Продавайте их в один клик или используйте для апгрейда.</p>
+            
+            <div class="inventory-grid" id="inventoryGrid">
+                <!-- Inventory items will be loaded dynamically -->
+            </div>
+        </section>
+
+        <!-- Live Drops Section -->
+        <section id="live" class="section">
+            <h1>Live-дропы</h1>
+            <p>Последние выпадения на сайте</p>
+            
+            <div class="live-drops" id="liveDrops">
+                <!-- Live drops will be loaded dynamically -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Case Contents Modal -->
+    <div class="modal" id="caseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalCaseName">Содержимое кейса</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="case-contents-grid" id="caseContents">
+                <!-- Case contents will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Разделы</h3>
+                <a href="#cases">Кейсы</a>
+                <a href="#upgrade">Апгрейд</a>
+                <a href="#inventory">Инвентарь</a>
+                <a href="#live">Live-дропы</a>
+            </div>
+            <div class="footer-section">
+                <h3>Помощь</h3>
+                <a href="#">Поддержка</a>
+                <a href="#">Промокод</a>
+                <a href="#">Пополнить</a>
+            </div>
+            <div class="footer-section">
+                <h3>Данные</h3>
+                <p>CSGO-API (MIT)</p>
+                <p>Цены: Skinport</p>
+                <p>Изображения: Steam CDN</p>
+                <p>18+</p>
+            </div>
+        </div>
+        <div class="disclaimer">
+            <p>Это демо-сайт. Он не принимает реальные деньги и не связан с Valve Corporation.</p>
+            <p>Counter-Strike 2 и все предметы — товарные знаки их владельцев.</p>
+            <p>Цены и шансы выпадения приближены к реальным и могут не совпадать.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Data storage
+        let balance = parseInt(localStorage.getItem('balance')) || 0;
+        let inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+        let selectedItems = [];
+        let selectedItem = null;
+        let targetItem = null;
+        
+        // Sample cases data
+        const cases = [
+            {
+                id: 1,
+                name: "Revolution Case",
+                price: 150,
+                image: "https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbLHocwkgrBfuu7hjD9Y_3jVcNz0kRZhpObxJj9Y0rK0d1S4qVA9vI_zg9biq6TBYrnTl2uy-kE_YuvSh9Di_QXt_0VtMW71LYSWcgM9YVrQ-lC_lO_n1sW5uJzMz3oxuiQq4n_B30vgiJhNKA/360fx360f",
+                contents: [
+                    { name: "AK-47 | Ice Coaled", rarity: "classified", chance: 3.2, price: 450 },
+                    { name: "M4A4 | Poly Mag", rarity: "restricted", chance: 15.98, price: 120 },
+                    { name: "AWP | Duality", rarity: "covert", chance: 0.64, price: 2500 },
+                    { name: "Glock-18 | Umbral Rabbit", rarity: "milspec", chance: 79.92, price: 25 },
+                    { name: "★ Butterfly Knife", rarity: "contraband", chance: 0.26, price: 15000 }
+                ]
+            },
+            {
+                id: 2,
+                name: "Dreams & Nightmares Case",
+                price: 200,
+                image: "https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbLHocwkgrBfuu7hjD9Y_3jVcNz0kRZhpObxJj9Y0rK0d1S4qVA9vI_zg9biq6TBYrnTl2uy-kE_YuvSh9Di_QXt_0VtMW71LYSWcgM9YVrQ-lC_lO_n1sW5uJzMz3oxuiQq4n_B30vgiJhNKA/360fx360f",
+                contents: [
+                    { name: "USP-S | Printstream", rarity: "covert", chance: 0.64, price: 3500 },
+                    { name: "MP9 | Starlight Protector", rarity: "classified", chance: 3.2, price: 800 },
+                    { name: "AK-47 | Nightwish", rarity: "covert", chance: 0.64, price: 4200 },
+                    { name: "Dual Berettas | Melondrama", rarity: "restricted", chance: 15.98, price: 150 },
+                    { name: "★ Karambit", rarity: "contraband", chance: 0.26, price: 18000 }
+                ]
+            },
+            {
+                id: 3,
+                name: "Recoil Case",
+                price: 100,
+                image: "https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbLHocwkgrBfuu7hjD9Y_3jVcNz0kRZhpObxJj9Y0rK0d1S4qVA9vI_zg9biq6TBYrnTl2uy-kE_YuvSh9Di_QXt_0VtMW71LYSWcgM9YVrQ-lC_lO_n1sW5uJzMz3oxuiQq4n_B30vgiJhNKA/360fx360f",
+                contents: [
+                    { name: "AWP | Chromatic Aberration", rarity: "covert", chance: 0.64, price: 2800 },
+                    { name: "M4A1-S | Emphorosaur-S", rarity: "classified", chance: 3.2, price: 650 },
+                    { name: "Glock-18 | Umbral Rabbit", rarity: "restricted", chance: 15.98, price: 180 },
+                    { name: "P250 | Re.built", rarity: "milspec", chance: 79.92, price: 35 },
+                    { name: "★ Sport Gloves", rarity: "contraband", chance: 0.26, price: 25000 }
+                ]
+            }
+        ];
+        
+        // Sample items for upgrade targets
+        const upgradeTargets = [
+            { name: "AK-47 | Redline", price: 800, image: "https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbLHocwkgrBfuu7hjD9Y_3jVcNz0kRZhpObxJj9Y0rK0d1S4qVA9vI_zg9biq6TBYrnTl2uy-kE_YuvSh9Di_QXt_0VtMW71LYSWcgM9YVrQ-lC_lO_n1sW5uJzMz3oxuiQq4n_B30vgiJhNKA/360fx360f" },
+            { name: "AWP | Asiimov", price: 2500, image: "https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbLHocwkgrBfuu7hjD9Y_3jVcNz0kRZhpObxJj9Y0rK0d1S4qVA9vI_zg9biq6TBYrnTl2uy-kE_YuvSh9Di_QXt_0VtMW71LYSWcgM9YVrQ-lC_lO_n1sW5uJzMz3oxuiQq4n_B30vgiJhNKA/360fx360f" },
+            { name: "M4A4 | Howl", price: 15000, image: "https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbLHocwkgrBfuu7hjD9Y_3jVcNz0kRZhpObxJj9Y0rK0d1S4qVA9vI_zg9biq6TBYrnTl2uy-kE_YuvSh9Di_QXt_0VtMW71LYSWcgM9YVrQ-lC_lO_n1sW5uJzMz3oxuiQq4n_B30vgiJhNKA/360fx360f" },
+            { name: "★ Karambit | Fade", price: 35000, image: "https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbLHocwkgrBfuu7hjD9Y_3jVcNz0kRZhpObxJj9Y0rK0d1S4qVA9vI_zg9biq6TBYrnTl2uy-kE_YuvSh9Di_QXt_0VtMW71LYSWcgM9YVrQ-lC_lO_n1sW5uJzMz3oxuiQq4n_B30vgiJhNKA/360fx360f" }
+        ];
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateBalance();
+            loadCases();
+            loadInventory();
+            loadUpgradeItems();
+            loadTargetItems();
+            setupNavigation();
+            setupSettingsListeners();
+            generateLiveDrops();
+        });
+        
+        // Navigation
+        function setupNavigation() {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.getAttribute('data-section');
+                    showSection(section);
+                    
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+        
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+        }
+        
+        // Balance
+        function updateBalance() {
+            document.getElementById('balance').textContent = balance.toLocaleString() + ' ₽';
+            localStorage.setItem('balance', balance);
+        }
+        
+        function showTopUp() {
+            const amount = prompt('Введите сумму для пополнения (демо):', '1000');
+            if (amount && !isNaN(amount)) {
+                balance += parseInt(amount);
+                updateBalance();
+                alert('Баланс пополнен на ' + amount + ' ₽');
+            }
+        }
+        
+        // Cases
+        function loadCases() {
+            const grid = document.getElementById('casesGrid');
+            grid.innerHTML = '';
+            
+            cases.forEach(caseItem => {
+                const card = document.createElement('div');
+                card.className = 'case-card';
+                card.innerHTML = `
+                    <img src="${caseItem.image}" alt="${caseItem.name}" class="case-image">
+                    <div class="case-name">${caseItem.name}</div>
+                    <div class="case-price">${caseItem.price} ₽</div>
+                    <button class="btn btn-primary" style="margin-top: 1rem; width: 100%;" onclick="openCase(${caseItem.id})">
+                        Открыть
+                    </button>
+                    <button class="btn btn-secondary" style="margin-top: 0.5rem; width: 100%;" onclick="showCaseContents(${caseItem.id})">
+                        Содержимое
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        
+        function showCaseContents(caseId) {
+            const caseItem = cases.find(c => c.id === caseId);
+            if (!caseItem) return;
+            
+            document.getElementById('modalCaseName').textContent = caseItem.name;
+            const contentsGrid = document.getElementById('caseContents');
+            contentsGrid.innerHTML = '';
+            
+            caseItem.contents.forEach(item => {
+                const itemCard = document.createElement('div');
+                itemCard.className = `item-card ${item.rarity}`;
+                itemCard.innerHTML = `
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-chance">${item.chance}%</div>
+                    <div class="item-price">${item.price} ₽</div>
+                `;
+                contentsGrid.appendChild(itemCard);
+            });
+            
+            document.getElementById('caseModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('caseModal').classList.remove('active');
+        }
+        
+        function openCase(caseId) {
+            const caseItem = cases.find(c => c.id === caseId);
+            if (!caseItem) return;
+            
+            if (balance < caseItem.price) {
+                alert('Недостаточно средств!');
+                return;
+            }
+            
+            balance -= caseItem.price;
+            updateBalance();
+            
+            // Random drop based on chances
+            const rand = Math.random() * 100;
+            let cumulative = 0;
+            let droppedItem = caseItem.contents[0];
+            
+            for (const item of caseItem.contents) {
+                cumulative += item.chance;
+                if (rand <= cumulative) {
+                    droppedItem = item;
+                    break;
+                }
+            }
+            
+            // Add to inventory
+            inventory.push({
+                ...droppedItem,
+                id: Date.now(),
+                obtainedAt: new Date().toISOString()
+            });
+            localStorage.setItem('inventory', JSON.stringify(inventory));
+            
+            loadInventory();
+            loadUpgradeItems();
+            
+            alert(`Выпало: ${droppedItem.name} (${droppedItem.price} ₽)`);
+        }
+        
+        // Inventory
+        function loadInventory() {
+            const grid = document.getElementById('inventoryGrid');
+            grid.innerHTML = '';
+            
+            if (inventory.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #8b949e;">Инвентарь пуст</p>';
+                return;
+            }
+            
+            inventory.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'inventory-item';
+                card.innerHTML = `
+                    <div class="inventory-item-name">${item.name}</div>
+                    <div class="inventory-item-price">${item.price} ₽</div>
+                    <button class="btn btn-secondary" style="margin-top: 0.5rem; width: 100%;" onclick="sellItem(${item.id})">
+                        Продать
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        
+        function sellItem(itemId) {
+            const itemIndex = inventory.findIndex(i => i.id === itemId);
+            if (itemIndex === -1) return;
+            
+            const item = inventory[itemIndex];
+            balance += item.price;
+            inventory.splice(itemIndex, 1);
+            
+            localStorage.setItem('balance', balance);
+            localStorage.setItem('inventory', JSON.stringify(inventory));
+            
+            updateBalance();
+            loadInventory();
+            loadUpgradeItems();
+        }
+        
+        // Upgrade
+        function loadUpgradeItems() {
+            const list = document.getElementById('upgradeItemsList');
+            list.innerHTML = '';
+            
+            if (inventory.length === 0) {
+                list.innerHTML = '<p style="color: #8b949e;">Нет предметов</p>';
+                return;
+            }
+            
+            inventory.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'upgrade-item';
+                card.onclick = () => selectUpgradeItem(item);
+                card.innerHTML = `
+                    <div class="upgrade-item-name">${item.name}</div>
+                    <div class="upgrade-item-price">${item.price} ₽</div>
+                `;
+                list.appendChild(card);
+            });
+        }
+        
+        function loadTargetItems() {
+            const list = document.getElementById('targetItemsList');
+            list.innerHTML = '';
+            
+            upgradeTargets.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'upgrade-item';
+                card.onclick = () => selectTargetItem(item);
+                card.innerHTML = `
+                    <div class="upgrade-item-name">${item.name}</div>
+                    <div class="upgrade-item-price">${item.price} ₽</div>
+                `;
+                list.appendChild(card);
+            });
+        }
+        
+        function selectUpgradeItem(item) {
+            selectedItem = item;
+            document.querySelectorAll('#upgradeItemsList .upgrade-item').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.target.closest('.upgrade-item').classList.add('selected');
+            updateUpgradeInfo();
+        }
+        
+        function selectTargetItem(item) {
+            targetItem = item;
+            document.querySelectorAll('#targetItemsList .upgrade-item').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.target.closest('.upgrade-item').classList.add('selected');
+            updateUpgradeInfo();
+        }
+        
+        // Settings listeners
+        function setupSettingsListeners() {
+            document.getElementById('targetChance').addEventListener('input', updateUpgradeInfo);
+            document.getElementById('targetMultiplier').addEventListener('input', updateUpgradeInfo);
+        }
+        
+        function setPresetChance(chance) {
+            document.getElementById('targetChance').value = chance;
+            updateUpgradeInfo();
+        }
+        
+        function setPresetMultiplier(multiplier) {
+            document.getElementById('targetMultiplier').value = multiplier;
+            updateUpgradeInfo();
+        }
+        
+        function updateUpgradeInfo() {
+            const targetChanceInput = document.getElementById('targetChance');
+            const targetMultiplierInput = document.getElementById('targetMultiplier');
+            
+            let chance = parseFloat(targetChanceInput.value) || 50;
+            let multiplier = parseFloat(targetMultiplierInput.value) || 2;
+            
+            // Validate ranges
+            chance = Math.max(1, Math.min(90, chance));
+            multiplier = Math.max(1.1, Math.min(100, multiplier));
+            
+            // Update displays
+            document.getElementById('currentMultiplier').textContent = 'x' + multiplier.toFixed(1);
+            document.getElementById('currentChance').textContent = chance + '%';
+            
+            if (selectedItem) {
+                document.getElementById('selectedItemsValue').textContent = selectedItem.price + ' ₽';
+            }
+            
+            if (targetItem) {
+                document.getElementById('targetItemValue').textContent = targetItem.price + ' ₽';
+            }
+            
+            if (selectedItem && targetItem) {
+                document.getElementById('successChance').textContent = chance + '%';
+                document.getElementById('upgradeBtn').disabled = false;
+            } else {
+                document.getElementById('successChance').textContent = '0%';
+                document.getElementById('upgradeBtn').disabled = true;
+            }
+        }
+        
+        function performUpgrade() {
+            if (!selectedItem || !targetItem) {
+                alert('Выберите предмет и цель!');
+                return;
+            }
+            
+            const chance = parseFloat(document.getElementById('targetChance').value) || 50;
+            const success = Math.random() * 100 <= chance;
+            
+            if (success) {
+                // Remove old item, add new item
+                const itemIndex = inventory.findIndex(i => i.id === selectedItem.id);
+                if (itemIndex !== -1) {
+                    inventory.splice(itemIndex, 1);
+                }
+                
+                inventory.push({
+                    ...targetItem,
+                    id: Date.now(),
+                    obtainedAt: new Date().toISOString()
+                });
+                
+                localStorage.setItem('inventory', JSON.stringify(inventory));
+                alert('Успех! Вы получили: ' + targetItem.name);
+            } else {
+                // Remove item
+                const itemIndex = inventory.findIndex(i => i.id === selectedItem.id);
+                if (itemIndex !== -1) {
+                    inventory.splice(itemIndex, 1);
+                }
+                localStorage.setItem('inventory', JSON.stringify(inventory));
+                alert('Неудача! Предмет сгорел.');
+            }
+            
+            loadInventory();
+            loadUpgradeItems();
+            selectedItem = null;
+            targetItem = null;
+            updateUpgradeInfo();
+        }
+        
+        // Live Drops
+        function generateLiveDrops() {
+            const container = document.getElementById('liveDrops');
+            const users = ['Player123', 'CS_Master', 'SkinHunter', 'ProGamer', 'LuckyDrop'];
+            const items = [
+                { name: 'AK-47 | Redline', price: 800 },
+                { name: 'AWP | Asiimov', price: 2500 },
+                { name: 'M4A4 | Howl', price: 15000 },
+                { name: '★ Karambit', price: 18000 }
+            ];
+            
+            for (let i = 0; i < 5; i++) {
+                const user = users[Math.floor(Math.random() * users.length)];
+                const item = items[Math.floor(Math.random() * items.length)];
+                
+                const drop = document.createElement('div');
+                drop.className = 'drop-item';
+                drop.innerHTML = `
+                    <div class="drop-info">
+                        <div class="drop-user">${user}</div>
+                        <div class="drop-item-name">${item.name}</div>
+                        <div class="drop-price">${item.price} ₽</div>
+                    </div>
+                `;
+                container.appendChild(drop);
+            }
+        }
+        
+        // Close modal on outside click
+        document.getElementById('caseModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
